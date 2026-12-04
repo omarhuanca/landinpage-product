@@ -1,9 +1,16 @@
 ---
 // Reemplaza la página /keystatic de @keystatic/astro (ver astro.config.mjs) para ocultar
-// Eliminar, Copiar, Pegar y Duplicar. Solo en `astro dev`.
+// Eliminar, Copiar, Pegar y Duplicar, y para quitar el listado y el Dashboard (redirigen a /admin).
+// Solo en `astro dev`.
 import KeystaticApp from "./KeystaticApp";
+import { isKeystaticListPath } from "./keystatic-paths";
 
 export const prerender = false;
+
+// El listado de productos vive en /admin; en Keystatic solo se crea y se edita.
+if (isKeystaticListPath(Astro.url.pathname)) {
+  return Astro.redirect("/admin");
+}
 ---
 
 <KeystaticApp client:only="react" />

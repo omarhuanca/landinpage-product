@@ -8,6 +8,7 @@ Landing estática (Astro) con el catálogo de productos de Worth It.
 - 2026-12-04 (Omar): los productos se añaden con un panel **Keystatic** (solo lo usa Omar). Cada producto es un YAML en `src/content/products/`; no hay base de datos. Se descartó "formulario a mi correo" porque obligaba a copiar los datos a mano.
 - 2026-12-04 (Omar): eliminar debe verse en la tabla. Como la tabla de Keystatic no admite acciones por fila, hay una tabla propia en `/admin` (Editar → Keystatic, Eliminar con confirmación). Crear y editar siguen en Keystatic.
 - 2026-12-04 (Omar): dentro de /keystatic se ocultan Eliminar, Copiar, Pegar y Duplicar; eliminar solo desde `/admin`. Keystatic no tiene opción para esto: se reemplaza su página por `src/admin/keystatic.astro` (mismo panel + script `hide-keystatic-actions.ts` que oculta los botones por su texto).
+- 2026-12-04 (Omar): Keystatic ya no muestra el listado de productos ni el Dashboard: `/keystatic`, `/keystatic/collection/products` redirigen a `/admin` (en el servidor y al navegar dentro de Keystatic). En Keystatic solo quedan crear y editar. Rutas en `src/admin/keystatic-paths.ts`.
 - 2026-12-04 (Omar): los `.yaml` de productos **no se versionan** (`.gitignore`); viven solo en la computadora de Omar. Los que ya estaban se sacaron con `git rm --cached` (siguen en commits anteriores; no se reescribió el historial). Se publica construyendo en esa computadora (ver "Publicar").
 - 2026-12-04: Keystatic y `/admin` solo se cargan en `astro dev` (storage `local`); el sitio publicado sigue 100 % estático, sin servidor ni login.
 
@@ -20,7 +21,7 @@ Landing estática (Astro) con el catálogo de productos de Worth It.
 - `src/admin/index.astro` + `src/admin/delete.ts`: tabla `/admin` y endpoint `POST /admin/api/delete` (solo dev; se registran en `astro.config.mjs`). El endpoint exige mismo origen y un slug válido.
 
 ## Añadir un producto
-1. `npm run dev` → abrir http://127.0.0.1:4321/keystatic → Productos → **+**.
+1. `npm run dev` → abrir http://127.0.0.1:4321/admin → **+ Nuevo** (abre el formulario de Keystatic).
 2. Llenar y pulsar **Create** (escribe el YAML).
 3. No hay commit: el archivo queda solo en esta computadora.
 
