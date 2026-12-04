@@ -8,10 +8,11 @@ Landing estática (Astro) con el catálogo de productos de Worth It.
 - 2026-12-04 (Omar): los productos se añaden con un panel **Keystatic** (solo lo usa Omar). Cada producto es un YAML en `src/content/products/`; no hay base de datos. Se descartó "formulario a mi correo" porque obligaba a copiar los datos a mano.
 - 2026-12-04 (Omar): eliminar debe verse en la tabla. Como la tabla de Keystatic no admite acciones por fila, hay una tabla propia en `/admin` (Editar → Keystatic, Eliminar con confirmación). Crear y editar siguen en Keystatic.
 - 2026-12-04 (Omar): dentro de /keystatic se ocultan Eliminar, Copiar, Pegar y Duplicar; eliminar solo desde `/admin`. Keystatic no tiene opción para esto: se reemplaza su página por `src/admin/keystatic.astro` (mismo panel + script `hide-keystatic-actions.ts` que oculta los botones por su texto).
+- 2026-12-04 (Omar): los `.yaml` de productos **no se versionan** (`.gitignore`); viven solo en la computadora de Omar. Los que ya estaban se sacaron con `git rm --cached` (siguen en commits anteriores; no se reescribió el historial). Cómo publicar sin ellos en el repo queda pendiente.
 - 2026-12-04: Keystatic y `/admin` solo se cargan en `astro dev` (storage `local`); el sitio publicado sigue 100 % estático, sin servidor ni login.
 
 ## Estructura
-- `src/content/products/*.yaml`: un archivo por producto (lo crea/edita el panel).
+- `src/content/products/*.yaml`: un archivo por producto (lo crea/edita el panel). **No está en git.** `ejemplo.yaml.example` es la plantilla versionada.
 - `src/content.config.ts`: esquema de la colección; valida en el build (URL inválida o campo vacío → el build falla).
 - `keystatic.config.ts`: campos del formulario del panel.
 - `src/components/ProductCard.astro`: tarjeta (QR + enlace en escritorio, botón en móvil).
@@ -21,12 +22,12 @@ Landing estática (Astro) con el catálogo de productos de Worth It.
 ## Añadir un producto
 1. `npm run dev` → abrir http://127.0.0.1:4321/keystatic → Productos → **+**.
 2. Llenar y pulsar **Create** (escribe el YAML).
-3. Commit y push → el despliegue reconstruye la landing.
+3. No hay commit: el archivo queda solo en esta computadora.
 
 ## Eliminar un producto
 1. `npm run dev` → abrir http://127.0.0.1:4321/admin.
 2. **Eliminar** en la fila del producto → confirmar. Borra su YAML. (En Keystatic el borrado está oculto.)
-3. Commit y push. Mientras no haya commit, se recupera con `git restore src/content/products/<archivo>.yaml`.
+3. No se puede recuperar con git (no está versionado).
 
 ## Comandos
 `npm run dev` · `npm run build` (incluye `astro check`) · `npm run preview`
@@ -35,10 +36,12 @@ Landing estática (Astro) con el catálogo de productos de Worth It.
 - Si el servidor de desarrollo ya estaba corriendo cuando se creó o cambió `content.config.ts`, la colección sale vacía en dev: reiniciar `npm run dev`.
 - Keystatic fuerza el host `127.0.0.1` en dev.
 - Las acciones ocultas de Keystatic se detectan por su texto en inglés ("Delete entry", "Copy entry"…). Si al actualizar Keystatic vuelven a aparecer, revisar `HIDDEN` en `src/admin/hide-keystatic-actions.ts`.
+- Un clon limpio no trae productos: el build funciona, muestra "Pronto publicaremos nuestros productos" y avisa por consola `[productos] No hay productos…`.
 - `injectScript("page")` de Astro no llega a la página que Keystatic inyecta desde `node_modules`; por eso se reemplaza la página.
 
 ## Abierto
-- Sin despliegue todavía (sitio estático: Vercel/Netlify sirven `dist/`).
+- Sin despliegue todavía. Como los productos no están en git, un deploy que construye desde el repo sale vacío: opciones, build local + `vercel deploy --prebuilt`, o traer los productos de otra fuente en el build.
+- **Sin respaldo de los productos**: si se pierde esta computadora, se pierden. Definir un respaldo (copia a una carpeta sincronizada, etc.).
 - Editar productos desde producción (sin abrir el proyecto) requiere storage `github` + adapter de Vercel + GitHub App de Keystatic.
 - Descripción de "Gastos personales" genérica: confirmar texto.
 - Sin rama `develop` ni remoto todavía.

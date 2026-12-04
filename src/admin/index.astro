@@ -97,7 +97,7 @@ const products = (await getCollection("products")).sort(
         btn.addEventListener("click", async () => {
           const id = btn.dataset.delete!;
           const name = btn.dataset.name!;
-          if (!confirm(`¿Eliminar "${name}"?\n\nSe borra su archivo. Se puede recuperar con git mientras no hagas commit.`)) {
+          if (!confirm(`¿Eliminar "${name}"?\n\nSe borra su archivo .yaml y NO se puede recuperar (los productos no están en git).`)) {
             return;
           }
 
@@ -112,7 +112,7 @@ const products = (await getCollection("products")).sort(
             const body = await res.json().catch(() => ({}));
             if (!res.ok) throw new Error(body.error ?? `Error ${res.status}`);
 
-            const ok = `"${name}" eliminado. Haz commit y push para publicarlo.`;
+            const ok = `"${name}" eliminado.`;
             sessionStorage.setItem("admin-msg", ok);
             btn.closest("tr")?.remove();
             show(ok, "ok");
