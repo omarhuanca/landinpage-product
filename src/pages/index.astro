@@ -1,0 +1,117 @@
+---
+import ProductCard from "../components/ProductCard.astro";
+import { products } from "../data/products";
+
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Productos de Worth It: aplicaciones web y móviles." />
+    <meta name="theme-color" content="#14213d" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Worth It · Productos</title>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <span class="brand">Worth It</span>
+        <h1>Nuestros productos</h1>
+        <p class="lead">
+          <span class="desktop-only">Escanea el código QR con tu celular para abrir cada producto.</span>
+          <span class="mobile-only">Toca el botón para abrir cada producto.</span>
+        </p>
+      </div>
+    </header>
+
+    <main class="wrap">
+      {products.map((product) => <ProductCard product={product} />)}
+    </main>
+
+    <footer class="wrap">© {year} Worth It</footer>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --bg: #f5f6f8;
+    --surface: #ffffff;
+    --border: #e3e6eb;
+    --text: #14213d;
+    --muted: #5a6478;
+    --accent: #1d4ed8;
+    color-scheme: light;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    width: min(100% - 2rem, 760px);
+    margin-inline: auto;
+  }
+</style>
+
+<style>
+  header {
+    padding: 3.5rem 0 2rem;
+  }
+
+  .brand {
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--accent);
+  }
+
+  h1 {
+    margin: 0.4rem 0 0.6rem;
+    font-size: clamp(1.8rem, 5vw, 2.5rem);
+    line-height: 1.15;
+  }
+
+  .lead {
+    margin: 0;
+    color: var(--muted);
+  }
+
+  main {
+    display: grid;
+    gap: 1rem;
+  }
+
+  footer {
+    padding: 2.5rem 0;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .mobile-only {
+    display: none;
+  }
+
+  @media (max-width: 767px), (pointer: coarse) {
+    header {
+      padding: 2rem 0 1.25rem;
+    }
+
+    .desktop-only {
+      display: none;
+    }
+
+    .mobile-only {
+      display: inline;
+    }
+  }
+</style>
