@@ -6,7 +6,30 @@ import keystatic from "@keystatic/astro";
 // 100 % estático (sin servidor ni login). Para editar en producción haría falta storage "github" + adapter.
 const isDev = process.argv.includes("dev");
 
-/** Tabla de productos con botón Eliminar (/admin) y su endpoint, solo en desarrollo. */
+/**
+ * Keystatic con nuestra propia página /keystatic (src/admin/keystatic.astro), que oculta
+ * Eliminar/Copiar/Pegar/Duplicar. El resto (API, config) es el de @keystatic/astro.
+ */
+function keystaticCustom() {
+  const base = keystatic();
+  return {
+    ...base,
+    hooks: {
+      "astro:config:setup": (options) =>
+        base.hooks["astro:config:setup"]({
+          ...options,
+          injectRoute: (route) =>
+            options.injectRoute(
+              route.pattern === "/keystatic/[...params]"
+                ? { ...route, entrypoint: "./src/admin/keystatic.astro" }
+                : route,
+            ),
+        }),
+    },
+  };
+}
+
+/** Tabla /admin con botón Eliminar y su endpoint; solo en desarrollo. */
 const adminTable = {
   name: "admin-table",
   hooks: {
@@ -18,5 +41,5 @@ const adminTable = {
 };
 
 export default defineConfig({
-  integrations: [react(), ...(isDev ? [keystatic(), adminTable] : [])],
+  integrations: [react(), ...(isDev ? [keystaticCustom(), adminTable] : [])],
 });

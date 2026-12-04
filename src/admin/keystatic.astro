@@ -1,0 +1,13 @@
+---
+// Reemplaza la página /keystatic de @keystatic/astro (ver astro.config.mjs) para ocultar
+// Eliminar, Copiar, Pegar y Duplicar. Solo en `astro dev`.
+import KeystaticApp from "./KeystaticApp";
+
+export const prerender = false;
+---
+
+<KeystaticApp client:only="react" />
+
+<script>
+  import "./hide-keystatic-actions";
+</script>
