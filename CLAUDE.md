@@ -6,8 +6,8 @@ Landing estática (Astro) con el catálogo de productos de Worth It.
 - 2026-12-04 (Omar): en escritorio cada producto muestra un **QR** (para abrirlo desde el smartphone); en smartphone, un **botón** al enlace. Se decide por CSS: `max-width: 767px` o `pointer: coarse` → móvil.
 - 2026-12-04: el QR se genera en el build como SVG con `qrcode` (sin JavaScript en el cliente).
 - 2026-12-04 (Omar): los productos se añaden con un panel **Keystatic** (solo lo usa Omar). Cada producto es un YAML en `src/content/products/`; no hay base de datos. Se descartó "formulario a mi correo" porque obligaba a copiar los datos a mano.
-- 2026-12-04 (Omar): para eliminar productos se usa el borrado propio de Keystatic (desde la página del producto). La tabla de Keystatic no admite acciones por fila; se descartó una tabla de admin propia.
-- 2026-12-04: Keystatic solo se carga en `astro dev` (storage `local`); el sitio publicado sigue 100 % estático, sin servidor ni login.
+- 2026-12-04 (Omar): eliminar debe verse en la tabla. Como la tabla de Keystatic no admite acciones por fila, hay una tabla propia en `/admin` (Editar → Keystatic, Eliminar con confirmación). Crear y editar siguen en Keystatic.
+- 2026-12-04: Keystatic y `/admin` solo se cargan en `astro dev` (storage `local`); el sitio publicado sigue 100 % estático, sin servidor ni login.
 
 ## Estructura
 - `src/content/products/*.yaml`: un archivo por producto (lo crea/edita el panel).
@@ -15,6 +15,7 @@ Landing estática (Astro) con el catálogo de productos de Worth It.
 - `keystatic.config.ts`: campos del formulario del panel.
 - `src/components/ProductCard.astro`: tarjeta (QR + enlace en escritorio, botón en móvil).
 - `src/pages/index.astro`: página; ordena por `order` y luego por nombre.
+- `src/admin/index.astro` + `src/admin/delete.ts`: tabla `/admin` y endpoint `POST /admin/api/delete` (solo dev; se registran en `astro.config.mjs`). El endpoint exige mismo origen y un slug válido.
 
 ## Añadir un producto
 1. `npm run dev` → abrir http://127.0.0.1:4321/keystatic → Productos → **+**.
@@ -22,8 +23,8 @@ Landing estática (Astro) con el catálogo de productos de Worth It.
 3. Commit y push → el despliegue reconstruye la landing.
 
 ## Eliminar un producto
-1. En /keystatic → Productos, abrir el producto (clic en su fila).
-2. Ícono de papelera arriba a la derecha (**Delete entry…**) → **Yes, delete**. Borra su YAML.
+1. `npm run dev` → abrir http://127.0.0.1:4321/admin.
+2. **Eliminar** en la fila del producto → confirmar. Borra su YAML. (También se puede desde Keystatic: abrir el producto → papelera.)
 3. Commit y push. Mientras no haya commit, se recupera con `git restore src/content/products/<archivo>.yaml`.
 
 ## Comandos

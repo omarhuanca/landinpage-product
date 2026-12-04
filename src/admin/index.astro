@@ -1,0 +1,337 @@
+---
+// Tabla de administración de productos: /admin (solo en `astro dev`).
+// Crear y editar se hace en Keystatic; aquí se ve todo y se elimina desde la fila.
+import { getCollection } from "astro:content";
+
+export const prerender = false;
+
+const products = (await getCollection("products")).sort(
+  (a, b) => a.data.order - b.data.order || a.data.name.localeCompare(b.data.name),
+);
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Admin · Productos</title>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <h1>Productos</h1>
+          <p>{products.length} {products.length === 1 ? "producto" : "productos"}</p>
+        </div>
+        <nav>
+          <a class="btn ghost" href="/" target="_blank" rel="noopener">Ver landing</a>
+          <a class="btn primary" href="/keystatic/collection/products/create">+ Nuevo</a>
+        </nav>
+      </header>
+
+      <p class="msg" id="msg" role="status" hidden></p>
+
+      {
+        products.length === 0 ? (
+          <p class="empty">No hay productos.</p>
+        ) : (
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th class="num">Orden</th>
+                  <th>Nombre</th>
+                  <th>Plataforma</th>
+                  <th>Enlace</th>
+                  <th class="actions">Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                {products.map(({ id, data }) => (
+                  <tr data-id={id}>
+                    <td class="num" data-label="Orden">{data.order}</td>
+                    <td data-label="Nombre"><strong>{data.name}</strong></td>
+                    <td data-label="Plataforma">{data.platform}</td>
+                    <td data-label="Enlace" class="url">
+                      <a href={data.url} target="_blank" rel="noopener noreferrer">
+                        {data.url.replace(/^https?:\/\//, "").replace(/\/$/, "")}
+                      </a>
+                    </td>
+                    <td class="actions">
+                      <a class="btn ghost" href={`/keystatic/collection/products/item/${id}`}>
+                        Editar
+                      </a>
+                      <button class="btn danger" type="button" data-delete={id} data-name={data.name}>
+                        Eliminar
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )
+      }
+    </main>
+
+    <script>
+      const msg = document.getElementById("msg") as HTMLParagraphElement;
+
+      function show(text: string, kind: "ok" | "error") {
+        msg.textContent = text;
+        msg.dataset.kind = kind;
+        msg.hidden = false;
+      }
+
+      // El servidor de desarrollo recarga la página al detectar el archivo borrado:
+      // el aviso se guarda en sessionStorage para mostrarlo después de la recarga.
+      const pending = sessionStorage.getItem("admin-msg");
+      if (pending) {
+        sessionStorage.removeItem("admin-msg");
+        show(pending, "ok");
+      }
+
+      document.querySelectorAll<HTMLButtonElement>("[data-delete]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.delete!;
+          const name = btn.dataset.name!;
+          if (!confirm(`¿Eliminar "${name}"?\n\nSe borra su archivo. Se puede recuperar con git mientras no hagas commit.`)) {
+            return;
+          }
+
+          btn.disabled = true;
+          btn.textContent = "Eliminando…";
+          try {
+            const res = await fetch("/admin/api/delete", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ id }),
+            });
+            const body = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(body.error ?? `Error ${res.status}`);
+
+            const ok = `"${name}" eliminado. Haz commit y push para publicarlo.`;
+            sessionStorage.setItem("admin-msg", ok);
+            btn.closest("tr")?.remove();
+            show(ok, "ok");
+          } catch (err) {
+            btn.disabled = false;
+            btn.textContent = "Eliminar";
+            show(`No se pudo eliminar "${name}": ${(err as Error).message}`, "error");
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --bg: #f5f6f8;
+    --surface: #fff;
+    --border: #e3e6eb;
+    --text: #14213d;
+    --muted: #5a6478;
+    --accent: #1d4ed8;
+    --danger: #b91c1c;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+</style>
+
+<style>
+  main {
+    width: min(100% - 2rem, 1000px);
+    margin: 2.5rem auto;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 1.75rem;
+  }
+
+  header p {
+    margin: 0.25rem 0 0;
+    color: var(--muted);
+  }
+
+  nav {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.25rem;
+    padding: 0 0.9rem;
+    border: 1px solid transparent;
+    border-radius: 0.5rem;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .btn.primary {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .btn.ghost {
+    background: var(--surface);
+    border-color: var(--border);
+    color: var(--text);
+  }
+
+  .btn.danger {
+    background: var(--surface);
+    border-color: #f3c2c2;
+    color: var(--danger);
+  }
+
+  .btn.danger:hover:not(:disabled) {
+    background: var(--danger);
+    color: #fff;
+  }
+
+  .btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+
+  .msg {
+    margin: 0 0 1rem;
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    font-size: 0.9rem;
+  }
+
+  .msg[data-kind="ok"] {
+    background: #e7f6ec;
+    color: #14532d;
+  }
+
+  .msg[data-kind="error"] {
+    background: #fdecec;
+    color: var(--danger);
+  }
+
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    overflow: hidden;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--border);
+  }
+
+  th {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    background: #fafbfc;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .num {
+    width: 4.5rem;
+    text-align: center;
+  }
+
+  .url a {
+    color: var(--accent);
+    word-break: break-all;
+    font-size: 0.9rem;
+  }
+
+  td.actions {
+    white-space: nowrap;
+    text-align: right;
+  }
+
+  th.actions {
+    text-align: right;
+  }
+
+  td.actions .btn + .btn {
+    margin-left: 0.4rem;
+  }
+
+  .empty {
+    color: var(--muted);
+  }
+
+  /* Móvil: cada fila como tarjeta. */
+  @media (max-width: 700px) {
+    thead {
+      display: none;
+    }
+
+    tr {
+      display: block;
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      display: block;
+      padding: 0.25rem 0;
+      border: 0;
+      text-align: left;
+    }
+
+    .num {
+      width: auto;
+      text-align: left;
+    }
+
+    td[data-label]::before {
+      content: attr(data-label) ": ";
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    td.actions {
+      padding-top: 0.6rem;
+      text-align: left;
+    }
+  }
+</style>
