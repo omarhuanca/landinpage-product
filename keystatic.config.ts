@@ -1,4 +1,5 @@
 import { collection, config, fields } from "@keystatic/core";
+import { PLATFORMS } from "./src/lib/platforms";
 
 // Panel de administración: http://127.0.0.1:4321/keystatic (solo con `npm run dev`).
 // storage "local": guarda los archivos en src/content/products/ de este repo; luego se hace commit.
@@ -23,10 +24,10 @@ export default config({
           defaultValue: 100,
           validation: { isRequired: true },
         }),
-        platform: fields.text({
+        platform: fields.select({
           label: "Plataforma",
-          description: "Etiqueta corta. Ej.: Aplicación web · Android · Google Play · iOS · App Store",
-          validation: { isRequired: true },
+          options: PLATFORMS.map((p) => ({ label: p, value: p })),
+          defaultValue: PLATFORMS[0],
         }),
         description: fields.text({
           label: "Descripción",
