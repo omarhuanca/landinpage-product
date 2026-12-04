@@ -1,0 +1,8 @@
+# Plantilla de producto. Los *.yaml de esta carpeta NO se versionan (ver .gitignore y CLAUDE.md):
+# créalos con el panel /keystatic o copia este archivo como <identificador>.yaml.
+name: Nombre del producto
+order: 1
+# Una de: Aplicación web | Android · Google Play | iOS · App Store
+platform: Aplicación web
+description: Descripción corta del producto.
+url: https://example.com/

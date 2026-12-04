@@ -4,3 +4,6 @@ dist/
 .env*
 !.env.example
 .DS_Store
+
+# Productos: viven solo en esta computadora (decisión 2026-12-04). Ver CLAUDE.md.
+src/content/products/*.yaml

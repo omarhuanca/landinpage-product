@@ -7,6 +7,13 @@ const products = (await getCollection("products")).sort(
   (a, b) => a.data.order - b.data.order || a.data.name.localeCompare(b.data.name),
 );
 
+// Los .yaml de productos no están en git: un build desde un clon limpio sale sin productos.
+if (products.length === 0) {
+  console.warn(
+    "[productos] No hay productos en src/content/products/*.yaml: la landing se genera sin productos.",
+  );
+}
+
 const year = new Date().getFullYear();
 ---
 
@@ -33,7 +40,13 @@ const year = new Date().getFullYear();
     </header>
 
     <main class="wrap">
-      {products.map((entry) => <ProductCard product={entry.data} />)}
+      {
+        products.length === 0 ? (
+          <p class="empty">Pronto publicaremos nuestros productos.</p>
+        ) : (
+          products.map((entry) => <ProductCard product={entry.data} />)
+        )
+      }
     </main>
 
     <aside class="wrap contact">
@@ -98,6 +111,16 @@ const year = new Date().getFullYear();
   main {
     display: grid;
     gap: 1rem;
+  }
+
+  .empty {
+    margin: 0;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: 1rem;
   }
 
   .contact {
