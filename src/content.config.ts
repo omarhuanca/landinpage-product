@@ -9,7 +9,7 @@ const products = defineCollection({
   loader: glob({ pattern: "*.yaml", base: "./src/content/products" }),
   schema: z.object({
     name: z.string().min(1),
-    order: z.number().int().default(100),
+    order: z.number().int().min(1).default(100),
     platform: z.enum(PLATFORMS),
     description: z.string().min(1),
     url: z.url(),

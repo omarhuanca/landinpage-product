@@ -20,9 +20,9 @@ export default config({
         }),
         order: fields.integer({
           label: "Orden",
-          description: "Menor número = aparece antes.",
+          description: "Entero desde 1. Menor número = aparece antes.",
           defaultValue: 100,
-          validation: { isRequired: true },
+          validation: { isRequired: true, min: 1 },
         }),
         platform: fields.select({
           label: "Plataforma",
