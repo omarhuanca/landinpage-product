@@ -1,5 +1,6 @@
 ---
 import ProductCard from "../components/ProductCard.astro";
+import DeveloperCard from "../components/DeveloperCard.astro";
 import { getCollection } from "astro:content";
 
 const products = (await getCollection("products")).sort(
@@ -34,6 +35,10 @@ const year = new Date().getFullYear();
     <main class="wrap">
       {products.map((entry) => <ProductCard product={entry.data} />)}
     </main>
+
+    <aside class="wrap contact">
+      <DeveloperCard />
+    </aside>
 
     <footer class="wrap">© {year} Worth It</footer>
   </body>
@@ -93,6 +98,10 @@ const year = new Date().getFullYear();
   main {
     display: grid;
     gap: 1rem;
+  }
+
+  .contact {
+    margin-top: 2rem;
   }
 
   footer {
