@@ -1,6 +1,10 @@
 ---
 import ProductCard from "../components/ProductCard.astro";
-import { products } from "../data/products";
+import { getCollection } from "astro:content";
+
+const products = (await getCollection("products")).sort(
+  (a, b) => a.data.order - b.data.order || a.data.name.localeCompare(b.data.name),
+);
 
 const year = new Date().getFullYear();
 ---
@@ -28,7 +32,7 @@ const year = new Date().getFullYear();
     </header>
 
     <main class="wrap">
-      {products.map((product) => <ProductCard product={product} />)}
+      {products.map((entry) => <ProductCard product={entry.data} />)}
     </main>
 
     <footer class="wrap">© {year} Worth It</footer>

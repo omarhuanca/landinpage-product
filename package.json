@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "dev": "astro dev",
+    "dev": "astro dev --port 4321",
     "build": "astro check && astro build",
     "preview": "astro preview",
     "check": "astro check"
@@ -12,12 +12,19 @@
   "license": "ISC",
   "type": "module",
   "dependencies": {
+    "@astrojs/react": "^7.1.9",
+    "@keystatic/astro": "^6.0.0",
+    "@keystatic/core": "^0.6.10",
     "astro": "^7.4.14",
-    "qrcode": "^1.5.4"
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "typescript": "^6.0.3"
   },
   "private": true

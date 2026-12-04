@@ -1,0 +1,9 @@
+name: Servicios en línea DDRR Cochabamba
+order: 1
+platform: Aplicación web
+description: >-
+  Llena el formulario de solicitud de servicios en línea de Derechos Reales
+  (FORM. DDRR DJ 003) desde tu celular o computadora y descarga el PDF listo
+  para imprimir y firmar.
+url: https://online-service-ddrr.vercel.app/
+cta: Abrir la aplicación

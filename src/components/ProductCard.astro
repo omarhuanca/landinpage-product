@@ -1,9 +1,9 @@
 ---
 import QRCode from "qrcode";
-import type { Product } from "../data/products";
+import type { CollectionEntry } from "astro:content";
 
 interface Props {
-  product: Product;
+  product: CollectionEntry<"products">["data"];
 }
 
 const { product } = Astro.props;
