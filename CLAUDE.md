@@ -8,7 +8,7 @@ Landing estática (Astro) con el catálogo de productos de Worth It.
 - 2026-12-04 (Omar): los productos se añaden con un panel **Keystatic** (solo lo usa Omar). Cada producto es un YAML en `src/content/products/`; no hay base de datos. Se descartó "formulario a mi correo" porque obligaba a copiar los datos a mano.
 - 2026-12-04 (Omar): eliminar debe verse en la tabla. Como la tabla de Keystatic no admite acciones por fila, hay una tabla propia en `/admin` (Editar → Keystatic, Eliminar con confirmación). Crear y editar siguen en Keystatic.
 - 2026-12-04 (Omar): dentro de /keystatic se ocultan Eliminar, Copiar, Pegar y Duplicar; eliminar solo desde `/admin`. Keystatic no tiene opción para esto: se reemplaza su página por `src/admin/keystatic.astro` (mismo panel + script `hide-keystatic-actions.ts` que oculta los botones por su texto).
-- 2026-12-04 (Omar): los `.yaml` de productos **no se versionan** (`.gitignore`); viven solo en la computadora de Omar. Los que ya estaban se sacaron con `git rm --cached` (siguen en commits anteriores; no se reescribió el historial). Cómo publicar sin ellos en el repo queda pendiente.
+- 2026-12-04 (Omar): los `.yaml` de productos **no se versionan** (`.gitignore`); viven solo en la computadora de Omar. Los que ya estaban se sacaron con `git rm --cached` (siguen en commits anteriores; no se reescribió el historial). Se publica construyendo en esa computadora (ver "Publicar").
 - 2026-12-04: Keystatic y `/admin` solo se cargan en `astro dev` (storage `local`); el sitio publicado sigue 100 % estático, sin servidor ni login.
 
 ## Estructura
@@ -29,8 +29,15 @@ Landing estática (Astro) con el catálogo de productos de Worth It.
 2. **Eliminar** en la fila del producto → confirmar. Borra su YAML. (En Keystatic el borrado está oculto.)
 3. No se puede recuperar con git (no está versionado).
 
+## Publicar (Vercel, build local)
+El deploy automático desde git está **desactivado** (`vercel.json` → `git.deploymentEnabled: false`): construir desde el repo daría una landing sin productos.
+- Una sola vez: `npx vercel login` y `npx vercel link` (crea `.vercel/`, no versionado).
+- Publicar: `npm run deploy` (producción) o `npm run deploy:preview` (URL de prueba).
+- `scripts/deploy.mjs` bloquea el deploy si no hay productos `.yaml` o si el proyecto no está vinculado; luego `vercel pull` → `vercel build` → `vercel deploy --prebuilt`.
+- Solo se sube `dist` ya construido; `/keystatic` y `/admin` no existen en el build.
+
 ## Comandos
-`npm run dev` · `npm run build` (incluye `astro check`) · `npm run preview`
+`npm run dev` · `npm run build` (incluye `astro check`) · `npm run preview` · `npm run deploy` · `npm run deploy:preview`
 
 ## Trampas conocidas
 - Si el servidor de desarrollo ya estaba corriendo cuando se creó o cambió `content.config.ts`, la colección sale vacía en dev: reiniciar `npm run dev`.
@@ -40,7 +47,8 @@ Landing estática (Astro) con el catálogo de productos de Worth It.
 - `injectScript("page")` de Astro no llega a la página que Keystatic inyecta desde `node_modules`; por eso se reemplaza la página.
 
 ## Abierto
-- Sin despliegue todavía. Como los productos no están en git, un deploy que construye desde el repo sale vacío: opciones, build local + `vercel deploy --prebuilt`, o traer los productos de otra fuente en el build.
+- Primer deploy pendiente: falta repo en GitHub, `vercel login`/`vercel link` y probar `npm run deploy:preview` (el flujo con Vercel no se ha ejecutado aún).
+- `npm audit` reporta vulnerabilidades en dependencias de desarrollo/build (Vercel CLI, Astro). No llegan a la web publicada (HTML estático); revisar al actualizar.
 - **Sin respaldo de los productos**: si se pierde esta computadora, se pierden. Definir un respaldo (copia a una carpeta sincronizada, etc.).
 - Editar productos desde producción (sin abrir el proyecto) requiere storage `github` + adapter de Vercel + GitHub App de Keystatic.
 - Descripción de "Gastos personales" genérica: confirmar texto.
