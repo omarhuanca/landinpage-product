@@ -1,6 +1,7 @@
 ---
 import QRCode from "qrcode";
 import type { CollectionEntry } from "astro:content";
+import { PLATFORM_CTA } from "../lib/platforms";
 
 interface Props {
   product: CollectionEntry<"products">["data"];
@@ -25,7 +26,7 @@ const qrSvg = await QRCode.toString(product.url, {
 
     <!-- Móvil: botón directo al enlace -->
     <a class="cta" href={product.url} target="_blank" rel="noopener noreferrer">
-      {product.cta}
+      {PLATFORM_CTA[product.platform]}
       <span aria-hidden="true">→</span>
     </a>
 

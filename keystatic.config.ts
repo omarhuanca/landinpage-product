@@ -26,6 +26,7 @@ export default config({
         }),
         platform: fields.select({
           label: "Plataforma",
+          description: "También define el texto del botón en móvil.",
           options: PLATFORMS.map((p) => ({ label: p, value: p })),
           defaultValue: PLATFORMS[0],
         }),
@@ -37,11 +38,6 @@ export default config({
         url: fields.url({
           label: "Enlace",
           description: "Se usa para el QR (escritorio) y el botón (móvil).",
-          validation: { isRequired: true },
-        }),
-        cta: fields.text({
-          label: "Texto del botón (móvil)",
-          defaultValue: "Abrir la aplicación",
           validation: { isRequired: true },
         }),
       },

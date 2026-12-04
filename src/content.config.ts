@@ -13,7 +13,6 @@ const products = defineCollection({
     platform: z.enum(PLATFORMS),
     description: z.string().min(1),
     url: z.url(),
-    cta: z.string().min(1),
   }),
 });
 
