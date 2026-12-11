@@ -33,8 +33,7 @@ const year = new Date().getFullYear();
         <span class="brand">Worth It</span>
         <h1>Nuestros productos</h1>
         <p class="lead">
-          <span class="desktop-only">Escanea el código QR con tu celular para abrir cada producto.</span>
-          <span class="mobile-only">Toca el botón para abrir cada producto.</span>
+          Escanea el código QR con tu celular para abrir cada producto.
         </p>
       </div>
     </header>
@@ -44,7 +43,7 @@ const year = new Date().getFullYear();
         products.length === 0 ? (
           <p class="empty">Pronto publicaremos nuestros productos.</p>
         ) : (
-          products.map((entry) => <ProductCard product={entry.data} />)
+          products.map((entry) => <ProductCard id={entry.id} product={entry.data} />)
         )
       }
     </main>
@@ -133,21 +132,9 @@ const year = new Date().getFullYear();
     color: var(--muted);
   }
 
-  .mobile-only {
-    display: none;
-  }
-
-  @media (max-width: 767px), (pointer: coarse) {
+  @media (max-width: 767px) {
     header {
       padding: 2rem 0 1.25rem;
-    }
-
-    .desktop-only {
-      display: none;
-    }
-
-    .mobile-only {
-      display: inline;
     }
   }
 </style>
