@@ -10,3 +10,4 @@ src/content/products/*.yaml
 
 # Vercel: vínculo local del proyecto y salida de `vercel build`.
 .vercel/
+.vercel
