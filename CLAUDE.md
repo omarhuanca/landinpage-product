@@ -4,7 +4,9 @@ Landing estática (Astro) con el catálogo de productos de Worth It.
 
 ## Decisiones
 - 2026-12-04 (Omar): en escritorio cada producto muestra un **QR** (para abrirlo desde el smartphone); en smartphone, un **botón** al enlace. Se decide por CSS: `max-width: 767px` o `pointer: coarse` → móvil.
+- 2026-12-11 (Omar): **se quita la vista móvil**. En cualquier dispositivo cada tarjeta muestra lo mismo: plataforma, nombre, descripción, enlace y QR (ya no hay botón). En pantallas < 768px solo se apila (QR debajo). Reemplaza la decisión anterior.
 - 2026-12-04: el QR se genera en el build como SVG con `qrcode` (sin JavaScript en el cliente).
+- 2026-12-11 (Omar): cada tarjeta tiene **"Descargar QR"** → PNG de 1024 px (`/qr/<id>.png`, `<id>` = nombre del YAML), generado en el build por `src/pages/qr/[id].png.ts`. Se eligió PNG (no SVG) porque se abre en cualquier celular y programa. Colores y opciones comunes en `src/lib/qr.ts`.
 - 2026-12-04 (Omar): los productos se añaden con un panel **Keystatic** (solo lo usa Omar). Cada producto es un YAML en `src/content/products/`; no hay base de datos. Se descartó "formulario a mi correo" porque obligaba a copiar los datos a mano.
 - 2026-12-04 (Omar): eliminar debe verse en la tabla. Como la tabla de Keystatic no admite acciones por fila, hay una tabla propia en `/admin` (Editar → Keystatic, Eliminar con confirmación). Crear y editar siguen en Keystatic.
 - 2026-12-04 (Omar): dentro de /keystatic se ocultan Eliminar, Copiar, Pegar y Duplicar; eliminar solo desde `/admin`. Keystatic no tiene opción para esto: se reemplaza su página por `src/admin/keystatic.astro` (mismo panel + script `hide-keystatic-actions.ts` que oculta los botones por su texto).
@@ -16,7 +18,7 @@ Landing estática (Astro) con el catálogo de productos de Worth It.
 - `src/content/products/*.yaml`: un archivo por producto (lo crea/edita el panel). **No está en git.** `ejemplo.yaml.example` es la plantilla versionada.
 - `src/content.config.ts`: esquema de la colección; valida en el build (URL inválida o campo vacío → el build falla).
 - `keystatic.config.ts`: campos del formulario del panel.
-- `src/components/ProductCard.astro`: tarjeta (QR + enlace en escritorio, botón en móvil).
+- `src/components/ProductCard.astro`: tarjeta (descripción, enlace y QR en todos los dispositivos).
 - `src/pages/index.astro`: página; ordena por `order` y luego por nombre.
 - `src/admin/index.astro` + `src/admin/delete.ts`: tabla `/admin` y endpoint `POST /admin/api/delete` (solo dev; se registran en `astro.config.mjs`). El endpoint exige mismo origen y un slug válido.
 
