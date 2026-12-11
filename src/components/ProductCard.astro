@@ -1,20 +1,17 @@
 ---
 import QRCode from "qrcode";
 import type { CollectionEntry } from "astro:content";
+import { QR_OPTIONS, qrPngPath } from "../lib/qr";
 
 interface Props {
+  id: CollectionEntry<"products">["id"];
   product: CollectionEntry<"products">["data"];
 }
 
-const { product } = Astro.props;
+const { id, product } = Astro.props;
 
 // El QR se genera en el build como SVG: cero JavaScript en el cliente.
-const qrSvg = await QRCode.toString(product.url, {
-  type: "svg",
-  margin: 1,
-  errorCorrectionLevel: "M",
-  color: { dark: "#14213d", light: "#ffffff" },
-});
+const qrSvg = await QRCode.toString(product.url, { ...QR_OPTIONS, type: "svg" });
 ---
 
 <article class="card">
@@ -32,7 +29,10 @@ const qrSvg = await QRCode.toString(product.url, {
   <!-- QR para abrirlo desde el smartphone -->
   <figure class="qr">
     <div class="qr-img" role="img" aria-label={`Código QR de ${product.name}`} set:html={qrSvg} />
-    <figcaption>Escanéalo con tu celular</figcaption>
+    <figcaption>
+      Escanéalo con tu celular
+      <a class="download" href={qrPngPath(id)} download={`qr-${id}.png`}>Descargar QR</a>
+    </figcaption>
   </figure>
 </article>
 
@@ -104,9 +104,17 @@ const qrSvg = await QRCode.toString(product.url, {
   }
 
   figcaption {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
     margin-top: 0.5rem;
     font-size: 0.8rem;
     color: var(--muted);
+  }
+
+  .download {
+    font-weight: 600;
+    color: var(--accent);
   }
 
   /* Pantalla angosta: misma información (QR, enlace y descripción), apilada. */

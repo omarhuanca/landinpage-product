@@ -43,7 +43,7 @@ const year = new Date().getFullYear();
         products.length === 0 ? (
           <p class="empty">Pronto publicaremos nuestros productos.</p>
         ) : (
-          products.map((entry) => <ProductCard product={entry.data} />)
+          products.map((entry) => <ProductCard id={entry.id} product={entry.data} />)
         )
       }
     </main>
