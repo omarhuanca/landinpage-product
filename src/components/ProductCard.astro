@@ -1,7 +1,6 @@
 ---
 import QRCode from "qrcode";
 import type { CollectionEntry } from "astro:content";
-import { PLATFORM_CTA } from "../lib/platforms";
 
 interface Props {
   product: CollectionEntry<"products">["data"];
@@ -24,19 +23,13 @@ const qrSvg = await QRCode.toString(product.url, {
     <h2>{product.name}</h2>
     <p>{product.description}</p>
 
-    <!-- Móvil: botón directo al enlace -->
-    <a class="cta" href={product.url} target="_blank" rel="noopener noreferrer">
-      {PLATFORM_CTA[product.platform]}
-      <span aria-hidden="true">→</span>
-    </a>
-
-    <!-- Escritorio: enlace de texto, por si no tienen el celular a mano -->
+    <!-- Enlace de texto, por si no tienen el celular a mano -->
     <a class="link" href={product.url} target="_blank" rel="noopener noreferrer">
       {product.url.replace(/^https?:\/\//, "").replace(/\/$/, "")}
     </a>
   </div>
 
-  <!-- Escritorio: QR para abrirlo desde el smartphone -->
+  <!-- QR para abrirlo desde el smartphone -->
   <figure class="qr">
     <div class="qr-img" role="img" aria-label={`Código QR de ${product.name}`} set:html={qrSvg} />
     <figcaption>Escanéalo con tu celular</figcaption>
@@ -82,25 +75,6 @@ const qrSvg = await QRCode.toString(product.url, {
     line-height: 1.55;
   }
 
-  .cta {
-    display: none;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    margin-top: 0.5rem;
-    min-height: 3rem;
-    padding: 0 1.25rem;
-    border-radius: 0.75rem;
-    background: var(--accent);
-    color: #fff;
-    font-weight: 600;
-    text-decoration: none;
-  }
-
-  .cta:active {
-    transform: scale(0.98);
-  }
-
   .link {
     margin-top: 0.25rem;
     font-size: 0.9rem;
@@ -135,21 +109,16 @@ const qrSvg = await QRCode.toString(product.url, {
     color: var(--muted);
   }
 
-  /* Smartphone: pantalla angosta o puntero táctil → botón, sin QR. */
-  @media (max-width: 767px), (pointer: coarse) {
+  /* Pantalla angosta: misma información (QR, enlace y descripción), apilada. */
+  @media (max-width: 767px) {
     .card {
       flex-direction: column;
       align-items: stretch;
       padding: 1.25rem;
     }
 
-    .cta {
-      display: flex;
-    }
-
-    .link,
     .qr {
-      display: none;
+      align-self: center;
     }
   }
 </style>
